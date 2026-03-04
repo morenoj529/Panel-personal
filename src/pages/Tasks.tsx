@@ -11,6 +11,7 @@ import { useTasks } from '../hooks/useTasks'
 import { useProjects } from '../hooks/useProjects'
 import { priorityOrder } from '../utils/helpers'
 import { CheckSquare } from 'lucide-react'
+import { matchesTaskDateFilter, type TaskDateFilter } from '../utils/dates'
 
 type ViewMode = 'lista' | 'kanban'
 type FilterStatus = 'todas' | TaskStatus
@@ -23,10 +24,12 @@ export function Tasks() {
   const [editingTask, setEditingTask] = useState<Task | null>(null)
   const [view, setView] = useState<ViewMode>('lista')
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('todas')
+  const [dateFilter, setDateFilter] = useState<TaskDateFilter>('todas')
   const [sortBy, setSortBy] = useState<SortBy>('prioridad')
 
   const filtered = tasks
     .filter((t) => filterStatus === 'todas' || t.estado === filterStatus)
+    .filter((t) => matchesTaskDateFilter(t.fechaLimite, dateFilter))
     .sort((a, b) => {
       if (sortBy === 'prioridad') return priorityOrder[a.prioridad] - priorityOrder[b.prioridad]
       if (sortBy === 'fecha') return a.fechaLimite.localeCompare(b.fechaLimite)
@@ -62,6 +65,14 @@ export function Tasks() {
     { id: 'pendiente', label: 'Pendiente' },
     { id: 'enProgreso', label: 'En progreso' },
     { id: 'completado', label: 'Completado' },
+  ]
+
+  const dateFilterLabels: { id: TaskDateFilter; label: string }[] = [
+    { id: 'hoy', label: 'Hoy' },
+    { id: 'manana', label: 'Mañana' },
+    { id: 'estaSemana', label: 'Esta semana' },
+    { id: 'proximaSemana', label: 'Próxima semana' },
+    { id: 'todas', label: 'Todas' },
   ]
 
   const completed = tasks.filter((t) => t.estado === 'completado').length
@@ -131,6 +142,25 @@ export function Tasks() {
               <Columns className="size-3.5 text-slate-500" />
             </button>
           </div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 mb-4">
+        {/* Date filters */}
+        <div className="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 gap-0.5">
+          {dateFilterLabels.map(({ id, label }) => (
+            <button
+              key={id}
+              onClick={() => setDateFilter(id)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
+                dateFilter === id
+                  ? 'bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 

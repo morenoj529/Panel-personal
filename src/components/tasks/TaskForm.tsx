@@ -3,6 +3,7 @@ import type { Task, TaskPriority, TaskStatus, Project } from '../../types'
 import { Button } from '../common/Button'
 import { generateId } from '../../utils/helpers'
 import { today } from '../../utils/dates'
+import { DateSelector } from '../DateSelector'
 
 interface TaskFormProps {
   initial?: Task | null
@@ -112,11 +113,11 @@ export function TaskForm({ initial, projects, onSave, onCancel }: TaskFormProps)
       <div className="grid grid-cols-2 gap-3">
         {field(
           'Fecha límite',
-          <input
-            type="date"
+          <DateSelector
             className={inputCls}
             value={form.fechaLimite}
-            onChange={(e) => setForm((f) => ({ ...f, fechaLimite: e.target.value }))}
+            min={today()}
+            onChange={(value) => setForm((f) => ({ ...f, fechaLimite: value }))}
           />
         )}
 

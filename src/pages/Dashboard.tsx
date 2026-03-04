@@ -8,8 +8,9 @@ import { useProjects } from '../hooks/useProjects'
 import { useHabits } from '../hooks/useHabits'
 import { useNotes } from '../hooks/useNotes'
 import { CheckCircle2, FolderOpen, Zap, FileText } from 'lucide-react'
-import { currentWeekDays } from '../utils/dates'
-import { formatDateShort } from '../utils/dates'
+import { WeeklyCalendar } from '../components/WeeklyCalendar'
+import { daysUntil, formatDateShort } from '../utils/dates'
+import { TaskDateBadge } from '../components/TaskDateBadge'
 
 function StatsBar() {
   const { tasks } = useTasks()
@@ -48,50 +49,45 @@ function StatsBar() {
   )
 }
 
-function WeekCalendarWidget() {
+function UpcomingTasksWidget() {
   const { tasks } = useTasks()
-  const days = currentWeekDays()
-  const today = new Date().toISOString().slice(0, 10)
+  const upcoming = tasks
+    .filter((task) => task.estado !== 'completado' && daysUntil(task.fechaLimite) >= 0)
+    .sort((a, b) => a.fechaLimite.localeCompare(b.fechaLimite))
+    .slice(0, 6)
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-5">
-      <h2 className="text-sm font-semibold text-slate-800 dark:text-white mb-4">📅 Calendario semanal</h2>
-      <div className="grid grid-cols-7 gap-1.5">
-        {days.map((day) => {
-          const dayTasks = tasks.filter((t) => t.fechaLimite === day)
-          const isToday = day === today
-          const dayDate = new Date(day + 'T00:00:00')
-          const dayName = dayDate.toLocaleDateString('es', { weekday: 'short' })
-          const dayNum = dayDate.getDate()
-          return (
-            <div
-              key={day}
-              className={`
-                rounded-xl p-2 text-center border transition-colors
-                ${isToday
-                  ? 'bg-brand-600 border-brand-600 text-white'
-                  : 'bg-slate-50 dark:bg-slate-800/40 border-slate-100 dark:border-slate-800 text-slate-600 dark:text-slate-400'
-                }
-              `}
+      <h2 className="text-sm font-semibold text-slate-800 dark:text-white mb-4">🗓️ Tareas próximas</h2>
+      {upcoming.length === 0 ? (
+        <p className="text-xs text-slate-400 dark:text-slate-500">No hay tareas próximas.</p>
+      ) : (
+        <ul className="space-y-2.5">
+          {upcoming.map((task) => (
+            <li
+              key={task.id}
+              className="flex items-center justify-between gap-2 rounded-xl p-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800"
             >
-              <p className="text-[10px] font-medium uppercase opacity-70">{dayName}</p>
-              <p className="text-sm font-bold">{dayNum}</p>
-              {dayTasks.length > 0 && (
-                <div className={`mt-1 text-[10px] font-medium rounded-full px-1 ${
-                  isToday ? 'bg-white/20 text-white' : 'bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400'
-                }`}>
-                  {dayTasks.length}
-                </div>
-              )}
-            </div>
-          )
-        })}
-      </div>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-200 truncate">
+                  {task.titulo}
+                </p>
+                <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                  {formatDateShort(task.fechaLimite)}
+                </p>
+              </div>
+              <TaskDateBadge fechaLimite={task.fechaLimite} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
 
 export function Dashboard() {
+  const { tasks } = useTasks()
+
   return (
     <div className="flex flex-col gap-5 max-w-6xl">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -99,7 +95,7 @@ export function Dashboard() {
           <ClockWidget />
         </div>
         <div className="lg:col-span-2">
-          <WeekCalendarWidget />
+          <WeeklyCalendar tasks={tasks} />
         </div>
       </div>
 
@@ -118,6 +114,8 @@ export function Dashboard() {
         <ActiveProjectsWidget />
         <QuickNotesWidget />
       </div>
+
+      <UpcomingTasksWidget />
     </div>
   )
 }

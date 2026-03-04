@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import type { Task, Project } from '../../types'
 import {
-  Calendar, Trash2, Edit2, CheckCircle2, Circle, Clock, ArrowUpRight,
+  Trash2, Edit2, CheckCircle2, Circle,
 } from 'lucide-react'
 import { Badge } from '../common/Badge'
 import { ConfirmDialog } from '../common/ConfirmDialog'
 import { priorityColor, statusColor, statusLabel } from '../../utils/helpers'
-import { formatDateShort, isOverdue } from '../../utils/dates'
+import { TaskDateBadge } from '../TaskDateBadge'
 
 interface TaskCardProps {
   task: Task
@@ -21,7 +21,6 @@ export function TaskCard({ task, projects, onEdit, onDelete, onToggleStatus, com
   const [confirmOpen, setConfirmOpen] = useState(false)
   const project = projects.find((p) => p.id === task.proyectoId)
   const isDone = task.estado === 'completado'
-  const overdue = !isDone && isOverdue(task.fechaLimite)
 
   return (
     <>
@@ -72,20 +71,7 @@ export function TaskCard({ task, projects, onEdit, onDelete, onToggleStatus, com
                   className="text-slate-500 bg-slate-100 dark:bg-slate-800 dark:text-slate-400"
                 />
               )}
-              <span
-                className={`inline-flex items-center gap-1 text-xs ${
-                  overdue
-                    ? 'text-red-500'
-                    : 'text-slate-400 dark:text-slate-500'
-                }`}
-              >
-                {overdue ? (
-                  <ArrowUpRight className="size-3" />
-                ) : (
-                  <Calendar className="size-3" />
-                )}
-                {formatDateShort(task.fechaLimite)}
-              </span>
+              <TaskDateBadge fechaLimite={task.fechaLimite} completed={isDone} />
             </div>
           </div>
 
